@@ -842,8 +842,8 @@ static bool read_tile_size_from_jxr(struct _openslide_file *f, struct czi *czi,
   int64_t data_offset;
   uint32_t w;
   uint32_t h;
-  static const int buf_len = 512;
-  char buf[buf_len];
+  char buf[512];
+  const size_t buf_len = sizeof(buf);
   for (int i = 0; i < czi->nsubblk; i++) {
     sb = &czi->subblks[i];
     if (sb->compression != COMP_JXR) {
