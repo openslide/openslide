@@ -644,10 +644,27 @@ static bool read_dim_entry(struct czi_subblk *sb, char **p, size_t *avail,
   int stored_size = GINT32_FROM_LE(dim->stored_size);
 
   if (g_str_equal(name, "X")) {
+    if (size <= 0 || stored_size <= 0) {
+      g_set_error(err, OPENSLIDE_ERROR, OPENSLIDE_ERROR_FAILED,
+                  "Invalid X dimension size %d, stored size %d",
+                  size, stored_size);
+      return false;
+    }
     sb->x = start;
     sb->w = stored_size;
     sb->downsample_i = DIV_ROUND_CLOSEST(size, stored_size);
+    if (sb->downsample_i < 1) {
+      g_set_error(err, OPENSLIDE_ERROR, OPENSLIDE_ERROR_FAILED,
+                  "Invalid X downsample for size %d, stored size %d",
+                  size, stored_size);
+      return false;
+    }
   } else if (g_str_equal(name, "Y")) {
+    if (stored_size <= 0) {
+      g_set_error(err, OPENSLIDE_ERROR, OPENSLIDE_ERROR_FAILED,
+                  "Invalid Y dimension stored size %d", stored_size);
+      return false;
+    }
     sb->y = start;
     sb->h = stored_size;
   } else if (g_str_equal(name, "S")) {
