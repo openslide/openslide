@@ -1829,6 +1829,13 @@ static bool hamamatsu_vms_vmu_open(openslide_t *osr, const char *filename,
         }
       }
 
+      // the cases below skip a leading '(' in the first item, so require one
+      if (splitlen && split[0][0] != '(') {
+        g_set_error(err, OPENSLIDE_ERROR, OPENSLIDE_ERROR_FAILED,
+                    "Couldn't parse image dimensions: %s", suffix);
+        return false;
+      }
+
       switch (splitlen) {
       case 0:
 	// all zero
