@@ -574,6 +574,14 @@ static bool create_levels_from_collection(openslide_t *osr,
       continue;
     }
 
+    // parse_xml_description() drops dimensions outside z-plane 0, so this
+    // array can be empty even if the image had dimension elements
+    if (!image->dimensions->len) {
+      g_set_error(err, OPENSLIDE_ERROR, OPENSLIDE_ERROR_FAILED,
+                  "Main image has no dimensions in z-plane 0");
+      return false;
+    }
+
     if (!first_main_image) {
       // first main image
       first_main_image = image;
@@ -719,6 +727,12 @@ static bool create_levels_from_collection(openslide_t *osr,
     if (!image->illumination_source ||
         strcmp(image->illumination_source, LEICA_VALUE_BRIGHTFIELD)) {
       continue;
+    }
+
+    if (!image->dimensions->len) {
+      g_set_error(err, OPENSLIDE_ERROR, OPENSLIDE_ERROR_FAILED,
+                  "Macro image has no dimensions in z-plane 0");
+      return false;
     }
 
     if (have_macro_image) {
