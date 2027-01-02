@@ -1547,6 +1547,15 @@ static bool mirax_open(openslide_t *osr, const char *filename,
     POSITIVE_OR_FAIL(hs->image_w);
     POSITIVE_OR_FAIL(hs->image_h);
 
+    // tile buffers are allocated, cached, and handed to cairo using int
+    // byte counts, so the decoded image must fit in INT32_MAX bytes
+    if ((int64_t) hs->image_w * hs->image_h > INT32_MAX / 4) {
+      g_set_error(err, OPENSLIDE_ERROR, OPENSLIDE_ERROR_FAILED,
+                  "Image size too large: %d x %d",
+                  hs->image_w, hs->image_h);
+      return false;
+    }
+
     // convert fill color bgr into rgb
     hs->fill_rgb =
       ((bgr << 16) & 0x00FF0000) |
